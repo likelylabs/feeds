@@ -1,11 +1,11 @@
 # SETUP — stand up feeds.likelylabs.com
 
-Self-contained work order for this repo. Execute top to bottom; acceptance
-criteria at the end. Context: `README.md` in this repo (what these feeds
+One-time work order for this repo (completed 2026-07; kept for reference —
+day-to-day refreshes are just `./refresh.sh`). Acceptance criteria at the end. Context: `README.md` in this repo (what these feeds
 are); consumers are `radioapp-ios` (`StationBackup.swift`, shipped) and
 `radioapp-android` (`StationBackup.kt`, implemented). The five JSON files
-here are currently **seeds from the apps' bundled defaults** — correct
-format, potentially stale content.
+here were first seeded from the apps' bundled defaults; they are now
+refreshed from live Remote Config by `refresh.sh`.
 
 ## Why the content refresh matters (read first)
 
@@ -34,7 +34,7 @@ Market → Firebase project → file:
 | file | Firebase project | note |
 |------|------------------|------|
 | `stations-hk.json` | `ios-hk-radio` | template default `stations` value |
-| `stations-hksamsung.json` | `ios-hk-radio` | **conditional variant** — see trap below |
+| `stations-hksamsung.json` | `ios-hk-radio` | byte copy of `stations-hk.json` (see note below) |
 | `stations-hktw.json` | `hktwradio` | template default |
 | `stations-my.json` | `my-radio-185b7` | template default |
 | `stations-sg.json` | `radio-singapore` | template default |
@@ -73,6 +73,10 @@ EOF
 > live RC already delivers to any Samsung install. Refresh via
 > `./refresh.sh`, which delegates to `radioapp-firebase-rest/rc.py`
 > (gcloud auth) — the firebase-tools snippet above is superseded.
+>
+> **Since 2026-08-11** `hksamsung` is not an `rc.py` market (flavor
+> deprecated 2026-08-02); `refresh.sh` writes `stations-hksamsung.json` as a
+> byte copy of the freshly synced `stations-hk.json`.
 
 Sanity-diff each refreshed file against the seed before committing: the
 diff should look like recent station edits, not a wholesale replacement.
@@ -144,8 +148,8 @@ analytics event fires and the station grid populates from the feed.
 
 ## Acceptance criteria
 
-1. All five files refreshed from their RC sources (hksamsung from the
-   correct conditional variant), committed, pushed.
+1. All five files refreshed from their RC sources (hksamsung as a byte
+   copy of hk), committed, pushed.
 2. `refresh.sh` committed and re-runnable.
 3. Step 5 curl loop passes over HTTPS.
 4. DNS record live; Enforce HTTPS enabled.

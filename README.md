@@ -20,23 +20,25 @@ mirror or CDN tomorrow — without shipping new binaries.
 |------|--------------|
 | `stations-hk.json` | HK (iOS app + Android `hk` flavor) |
 | `stations-hktw.json` | Android `hktw` |
-| `stations-hksamsung.json` | Android `hksamsung` (dormant flavor) |
+| `stations-hksamsung.json` | Android `hksamsung` (deprecated flavor; byte copy of `stations-hk.json`) |
 | `stations-my.json` | Android `my` |
 | `stations-sg.json` | Android `sg` |
 
 > `hksamsung` shares `hk`'s RC project (`ios-hk-radio`) — there is no
 > separate Samsung RC value, so its feed carries the shared `stations`
-> value, exactly what RC serves those installs today. See
-> `radioapp-firebase-rest/CLAUDE.md`.
+> value, exactly what RC serves those installs today. The flavor is
+> deprecated (2026-08-02) and is not an `rc.py` market, so `refresh.sh`
+> writes `stations-hksamsung.json` as a byte copy of the freshly synced
+> `stations-hk.json`. See `radioapp-firebase-rest/CLAUDE.md`.
 
 ## Rules
 
 - Each file must contain **exactly the current Remote Config `stations`
-  value** for that market's Firebase project. The current files are seeded
-  from the apps' *bundled* defaults — **refresh from the RC console before
-  going live**: clients prefer a freshly-fetched backup over their cached RC
-  data, so a stale file here can downgrade users' station lists during any
-  RC hiccup.
+  value** for that market's Firebase project (hk, hktw, sg, my; hksamsung
+  is the hk copy). The files are refreshed from live Remote Config by
+  `refresh.sh` after every station change: clients prefer a freshly-fetched
+  backup over their cached RC data, so a stale file here can downgrade
+  users' station lists during any RC hiccup.
 - Update these files **every time** a `stations` RC value changes — run
   `./refresh.sh` (delegates to `radioapp-firebase-rest/rc.py`), one step
   in the station-update routine, so they can't drift.
